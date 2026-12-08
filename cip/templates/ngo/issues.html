@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Issues{% endblock %}
+{% block content %}
+{{ m.head('Issues reported by students', 'Answer the students and update the status when the problem is solved.') }}
+{% for i in issues %}{{ m.issue_card(i, reply_form=true) }}{% else %}{{ m.empty('No issue reported', 'Problems students report on your tasks appear here.') }}{% endfor %}
+{% endblock %}

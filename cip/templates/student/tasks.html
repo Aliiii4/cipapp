@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Tasks & issues{% endblock %}
+{% block content %}
+{{ m.head('Tasks & issues', 'The tasks you agreed on with your NGO, and a place to report a problem on a task.') }}
+<h2>My schedule</h2>
+{% if assignments %}
+<div class="tw"><table>
+  <thead><tr><th>Date</th><th>Time</th><th>Task</th><th>Where</th><th class="num">Est. h</th><th>Status</th></tr></thead>
+  <tbody>{% for a in assignments %}
+  <tr><td class="nowrap">{{ a.scheduled_date|d }}</td><td class="nowrap">{{ a.start_time|t }}–{{ a.end_time|t }}</td>
+    <td><b>{{ a.task_title }}</b><br><span class="small muted">{{ a.task_description }}</span><br><span class="small muted">{{ a.institution }} · {{ a.task_type }}{% if a.task_deadline %} · due {{ a.task_deadline|dt }}{% endif %}</span></td>
+    <td class="small">{{ a.task_location or '—' }}</td><td class="num">{{ a.task_estimated_hours|h }}</td><td>{{ m.pill(a.status) }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}{{ m.empty('No task yet', 'Once an NGO accepts you, it plans your tasks here.') }}{% endif %}
+
+{% if assignments %}
+<div class="sec">
+  <details class="add"><summary>Report an issue on a task</summary>
+  <form method="post" class="form">
+    {{ m.csrf() }}
+    <div class="f"><label for="task_id">Task</label><select id="task_id" name="task_id" required>
+      {% for a in assignments %}<option value="{{ a.task_id }}">{{ a.task_title }} ({{ a.scheduled_date|d }})</option>{% endfor %}</select></div>
+    <div class="f"><label for="issue_title">Title</label><input id="issue_title" name="issue_title" maxlength="100" required></div>
+    <div class="f"><label for="issue_description">What happened?</label><textarea id="issue_description" name="issue_description" required></textarea></div>
+    <div class="row">
+      <div class="f"><label for="severity">Severity</label><select id="severity" name="severity">{% for s in ['Low', 'Medium', 'High'] %}<option>{{ s }}</option>{% endfor %}</select></div>
+      <div class="f"><label for="url">Link to a photo / file (optional)</label><input id="url" name="issue_attachment_url" type="url" maxlength="500" placeholder="https://…"></div>
+    </div>
+    <div><button class="btn primary">Send the report</button></div>
+  </form></details>
+</div>
+{% endif %}
+
+<div class="sec"><h2>My reports</h2>
+  {% for i in issues %}{{ m.issue_card(i) }}{% else %}{{ m.empty('No report yet', 'Reports you send, and the answers of the NGO, are listed here.') }}{% endfor %}
+</div>
+{% endblock %}

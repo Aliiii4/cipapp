@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}My CIP progress{% endblock %}
+{% block content %}
+{{ m.head('Hello ' ~ user.fname ~ ', here is your CIP progress', user.major ~ ' · ' ~ user.year_status ~ ' · ID ' ~ user.university_id) }}
+
+<div class="kpis">
+  <div class="kpi"><b>{{ logged|h }}<span class="small muted"> / {{ MIN_HOURS|h }} h</span></b><span>hours logged on your timesheets</span>
+    <div class="track" style="margin-top:8px"><div class="fill{% if logged >= MIN_HOURS %} good{% endif %}" style="width:{{ [100, (100 * logged / MIN_HOURS)|round]|min }}%"></div></div></div>
+  <div class="kpi"><b>{{ approved|h }} h</b><span>approved by the CIP office</span></div>
+  <div class="kpi"><b>{{ apps|selectattr('status', 'in', ['Accepted', 'Completed'])|list|length }}</b><span>NGO placement(s)</span></div>
+  <div class="kpi"><b>{% if grant %}{{ m.pill(grant.grant_status) }}{% else %}—{% endif %}</b><span>course access</span></div>
+</div>
+
+<div class="sec">
+  <h2>Steps</h2>
+  <p class="muted small" style="margin-bottom:12px">Prerequisite: FYE 2 (checked by the Registrar when it gives you access to add CIP).</p>
+  <ol class="steps">
+    {% for s in steps %}
+    <li class="step {{ s.state }}">
+      <span class="dot">{% if s.state == 'done' %}✓{% else %}{{ loop.index }}{% endif %}</span>
+      <div>
+        <h3>{{ s.title }}</h3>
+        <p>{{ s.text }}</p>
+        {% if s.progress is defined %}<div class="track"><div class="fill{% if s.progress >= 100 %} good{% endif %}" style="width:{{ s.progress }}%"></div></div>{% endif %}
+        {% if s.link and s.state != 'done' %}<a class="btn sm" href="{{ s.link[1] }}">{{ s.link[0] }}</a>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+
+{% if apps %}
+<div class="sec">
+  <h2>My placements</h2>
+  <div class="rows">
+    {% for a in apps %}
+    <div class="rowi">
+      <div class="m"><b>{{ a.title }}</b><span class="muted small">{{ a.institution }} · {{ a.semester }}</span></div>
+      <div class="s">
+        {{ m.pill(a.status) }}
+        {% if a.timesheet_id %}<a class="btn sm" href="{{ url_for('timesheets.view', timesheet_id=a.timesheet_id) }}">Timesheet · {{ a.total_hours|h }} h · {{ a.timesheet_status }}</a>{% endif %}
+        {% if a.eval_id %}<span class="pill {{ a.validation_status|status }}">Evaluation {{ a.validation_status|lower }}</span>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

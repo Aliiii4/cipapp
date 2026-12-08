@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}New message{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('messages.inbox') }}">← Messages</a>
+{{ m.head('New message') }}
+<form method="post" class="form box">{{ m.csrf() }}
+  <div class="f"><label for="to">To</label>
+    <select id="to" name="to" required>
+      {% for role, label in [('cip', 'CIP office'), ('ngo', 'NGO staff'), ('student', 'Students'), ('registrar', 'Registrar'), ('faculty', 'Faculty / AUI staff')] %}
+      <optgroup label="{{ label }}">{% for u in users if u.role == role %}<option value="{{ u.user_id }}"{% if u.user_id == selected %} selected{% endif %}>{{ u.fname }} {{ u.lname }}{% if u.institution_name %} — {{ u.institution_name }}{% elif u.title %} — {{ u.title }}{% endif %}</option>{% endfor %}</optgroup>
+      {% endfor %}
+    </select></div>
+  <div class="f"><label for="msg_body">Message</label><textarea id="msg_body" name="msg_body" rows="5" required></textarea></div>
+  <div><button class="btn primary">Send</button></div>
+</form>
+{% endblock %}

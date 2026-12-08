@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}My skills{% endblock %}
+{% block content %}
+{{ m.head('My skills', 'NGOs see your skills when they review your application, and opportunities are matched to them.') }}
+<form method="post" class="inline box" style="margin-bottom:18px">
+  {{ m.csrf() }}
+  <div class="f"><label for="skill_id">Skill</label><select id="skill_id" name="skill_id">{% for s in skills %}<option value="{{ s.skill_id }}">{{ s.skill_name }}</option>{% endfor %}</select></div>
+  <div class="f"><label for="level">Level</label><select id="level" name="level">{% for l in ['Beginner', 'Intermediate', 'Advanced', 'Native'] %}<option>{{ l }}</option>{% endfor %}</select></div>
+  <button class="btn primary" name="action" value="save">Add / update</button>
+</form>
+{% if mine %}
+<div class="rows">{% for s in mine %}
+  <div class="rowi"><div class="m"><b>{{ s.skill_name }}</b></div>
+    <div class="s"><span class="pill info">{{ s.level or '—' }}</span>
+      <form method="post" class="i">{{ m.csrf() }}<input type="hidden" name="skill_id" value="{{ s.skill_id }}"><button class="btn sm danger" name="action" value="remove">Remove</button></form></div></div>
+{% endfor %}</div>
+{% else %}{{ m.empty('No skill yet', 'Add the languages and skills you can bring to an NGO.') }}{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Certifications{% endblock %}
+{% block content %}
+{{ m.head('Certify opportunities for CIP', 'Only opportunities with a valid approved certification are shown to students. Opportunities without a valid certification are listed first.') }}
+{% for o in opps %}
+<article class="opp">
+  <div class="opp-top">
+    <div><span class="eyebrow">{{ o.institution }}{% if o.verification_status != 'Verified' %} · NGO not verified{% endif %}</span><h3>{{ o.title }}</h3>
+      <div class="meta"><span>{{ o.semester }}</span><span>{{ o.mode }}</span><span>{{ o.location }}</span><span>{{ o.capacity }} places</span></div></div>
+    <div>
+      {% if o.is_certified %}<span class="pill good">Certified until {{ o.valid_until|d }}</span>
+      {% elif o.certif_status == 'Rejected' %}<span class="pill bad">Rejected {{ o.decision_date|d }}</span>
+      {% elif o.certif_status %}<span class="pill">Expired {{ o.valid_until|d }}</span>
+      {% else %}<span class="pill warn">Never certified</span>{% endif %}
+    </div>
+  </div>
+  <p class="small">{{ o.description }}</p>
+  <div style="margin-top:8px">{{ m.skills(o.skills) }}</div>
+  <form method="post" class="inline" style="margin-top:12px">{{ m.csrf() }}
+    <input type="hidden" name="institution_id" value="{{ o.institution_id }}"><input type="hidden" name="opp_num" value="{{ o.opp_num }}">
+    <div class="f"><label for="v{{ o.institution_id }}-{{ o.opp_num }}">Valid until</label><input id="v{{ o.institution_id }}-{{ o.opp_num }}" type="date" name="valid_until" value="{{ default_until }}" min="{{ today }}"></div>
+    <button class="btn sm primary" name="decision" value="approve">{{ 'Renew' if o.is_certified else 'Approve' }}</button>
+    <button class="btn sm danger" name="decision" value="reject">Reject</button>
+  </form>
+</article>
+{% endfor %}
+{% endblock %}

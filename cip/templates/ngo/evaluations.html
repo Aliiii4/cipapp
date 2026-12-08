@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Evaluations{% endblock %}
+{% block content %}
+{{ m.head('Evaluation sheets', 'After signing a timesheet, fill the evaluation sheet about the student. It goes to the CIP office and counts in the CIP grade.') }}
+<h2>To write ({{ to_write|length }})</h2>
+{% for a in to_write %}
+<details class="add"{% if loop.first %} open{% endif %}><summary>{{ a.fname }} {{ a.lname }} — {{ a.title }} ({{ a.total_hours|h }} h, timesheet {{ a.timesheet_status|lower }})</summary>
+<form method="post" class="form">
+  {{ m.csrf() }}<input type="hidden" name="application_id" value="{{ a.application_id }}">
+  <div class="f"><label for="r{{ a.application_id }}">Evaluation report</label><textarea id="r{{ a.application_id }}" name="eval_report" rows="5" required placeholder="Work done, attitude, punctuality, added value for the NGO…"></textarea></div>
+  <div class="row">
+    <div class="f"><label for="h{{ a.application_id }}">Worked hours</label><input id="h{{ a.application_id }}" name="worked_hours" type="number" step="0.25" min="0" max="999" value="{{ a.total_hours|float }}" required></div>
+    <div class="f"><label for="s{{ a.application_id }}">Overall satisfaction</label><select id="s{{ a.application_id }}" name="overall_satisfaction">{% for s in satisfaction %}<option>{{ s }}</option>{% endfor %}</select></div>
+  </div>
+  <div><button class="btn primary">Send to the CIP office</button></div>
+</form></details>
+{% else %}{{ m.empty('Nothing to write', 'Evaluations become available once you sign a student\'s timesheet.') }}{% endfor %}
+
+<div class="sec"><h2>Sent</h2>
+{% for e in written %}
+<article class="opp">
+  <div class="opp-top"><div><h3>{{ e.fname }} {{ e.lname }}</h3><div class="meta"><span>{{ e.title }}</span><span>{{ e.worked_hours|h }} h</span><span>by {{ e.writer_fname }} {{ e.writer_lname }}</span></div></div>
+    <div class="chips">{{ m.pill(e.overall_satisfaction) }} {{ m.pill(e.validation_status) }}</div></div>
+  <p>{{ e.eval_report }}</p>
+</article>
+{% else %}{{ m.empty('No evaluation sent yet') }}{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+{{ m.head('Audit log', 'The last 200 actions recorded in the audit_log table.') }}
+<div class="tw"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Entity</th><th>Old value</th><th>New value</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="small nowrap">{{ r.logged_at|dt }}</td><td>{{ r.fname }} {{ r.lname }}</td><td><span class="pill info">{{ r.action }}</span></td>
+  <td class="small">{{ r.entity_type }}</td><td class="small muted">{{ r.old_value or '—' }}</td><td class="small">{{ r.new_value or '—' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

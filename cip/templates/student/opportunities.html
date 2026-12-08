@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Opportunities{% endblock %}
+{% block content %}
+{% call m.head('Opportunities certified for CIP', 'Sorted by how many required skills you already have. Highlighted skills are yours.') %}
+  {% if show_all %}<a class="btn" href="{{ url_for('student.opportunities') }}">Only certified ones</a>
+  {% else %}<a class="btn" href="{{ url_for('student.opportunities', all=1) }}">Show all opportunities</a>{% endif %}
+{% endcall %}
+{% if not has_skills %}<div class="flashes"><div class="flash warn">Add your skills in <a href="{{ url_for('student.skills') }}">My skills</a> to see the best matches first.</div></div>{% endif %}
+{% for o in opps %}
+<article class="opp" id="o{{ o.institution_id }}-{{ o.opp_num }}">
+  <div class="opp-top">
+    <div>
+      <span class="eyebrow">{{ o.category_name }}</span>
+      <h3><a href="{{ url_for('public.ngo_detail', institution_id=o.institution_id) }}" style="color:inherit">{{ o.institution }}</a> · {{ o.title }}</h3>
+      <div class="meta"><span>{{ o.semester }}</span><span>{{ o.mode }}</span><span>{{ o.location }}</span>
+        <span>{{ o.seats_taken }}/{{ o.capacity }} places taken</span>
+        {% if o.mandatory %}<span>{{ o.match }}/{{ o.mandatory }} required skills</span>{% endif %}</div>
+    </div>
+    <div class="s">
+      {% if o.my_status %}{{ m.pill(o.my_status) }}{% endif %}
+      {% if o.my_status in ['Pending', 'Accepted', 'Completed'] %}
+      {% elif not o.is_certified %}<span class="pill">Not certified now</span>
+      {% elif o.full %}<span class="pill bad">Full</span>
+      {% else %}
+      <form method="post" action="{{ url_for('student.apply') }}" class="i">{{ m.csrf() }}
+        <input type="hidden" name="institution_id" value="{{ o.institution_id }}"><input type="hidden" name="opp_num" value="{{ o.opp_num }}">
+        <button class="btn primary">Apply</button></form>
+      {% endif %}
+    </div>
+  </div>
+  <p>{{ o.description }}</p>
+  <h4>Skills</h4>{{ m.skills(o.skills) }}
+</article>
+{% else %}{{ m.empty('No certified opportunity right now', 'Ask the CIP office when the next opportunities will be certified.') }}{% endfor %}
+{% endblock %}

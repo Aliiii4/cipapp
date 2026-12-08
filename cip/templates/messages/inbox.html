@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+{% call m.head('Messages', 'Talk with your NGO, the CIP office or your students.') %}
+  <a class="btn primary" href="{{ url_for('messages.new') }}">New message</a>
+{% endcall %}
+{% if convs %}
+<div class="rows">{% for c in convs %}
+  <a class="rowi{% if c.unread %} unread{% endif %}" href="{{ url_for('messages.conversation', conv_id=c.conv_id) }}" style="text-decoration:none;color:inherit">
+    <div class="m"><b>{{ c.others or 'Only you' }}</b><span class="small muted">{{ (c.last_body or 'No message yet')|truncate(110) }}</span></div>
+    <div class="s">{% if c.conv_type == 'Group' %}<span class="pill info">Group</span>{% endif %}{% if c.unread %}<span class="pill warn">{{ c.unread }} new</span>{% endif %}<span class="small muted">{{ c.last_at|dt }}</span></div></a>
+{% endfor %}</div>
+{% else %}{{ m.empty('No conversation yet', 'Start one with the New message button.') }}{% endif %}
+{% endblock %}

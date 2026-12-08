@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}NGOs{% endblock %}
+{% block content %}
+{{ m.head('Partner NGOs', 'Verify the institutions that can host CIP fieldwork, add new ones and create accounts for their staff.') }}
+<div class="two">
+  <details class="add"><summary>+ Add an NGO</summary>
+  <form method="post" class="form">
+    {{ m.csrf() }}<input type="hidden" name="form" value="institution">
+    <div class="f"><label for="name">Name</label><input id="name" name="name" maxlength="100" required></div>
+    <div class="f"><label for="description">Description / main activities</label><textarea id="description" name="description" required></textarea></div>
+    <div class="row">
+      <div class="f"><label for="category_id">Field of interest</label><select id="category_id" name="category_id">{% for c in categories %}<option value="{{ c.category_id }}">{{ c.category_name }}</option>{% endfor %}</select></div>
+      <div class="f"><label for="address">Address</label><input id="address" name="address" maxlength="255" required></div>
+    </div>
+    <label class="check"><input type="checkbox" name="accepts_volunteers" checked> Accepts volunteers</label>
+    <h4>Contact person</h4>
+    <div class="row">
+      <div class="f"><label for="cn">Name</label><input id="cn" name="contact_name" maxlength="100" required></div>
+      <div class="f"><label for="ct">Title</label><input id="ct" name="contact_title" maxlength="100" required></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="cp">Phone</label><input id="cp" name="contact_phone" maxlength="30" required></div>
+      <div class="f"><label for="ce">Email</label><input id="ce" name="contact_email" type="email" maxlength="150" required></div>
+    </div>
+    <div><button class="btn primary">Add (status Pending)</button></div>
+  </form></details>
+
+  <details class="add"><summary>+ Create an NGO staff account</summary>
+  <form method="post" class="form" autocomplete="off">
+    {{ m.csrf() }}<input type="hidden" name="form" value="staff">
+    <div class="f"><label for="iid">NGO</label><select id="iid" name="institution_id">{% for r in rows %}<option value="{{ r.institution_id }}">{{ r.name }}</option>{% endfor %}</select></div>
+    <div class="row">
+      <div class="f"><label for="sf">First name</label><input id="sf" name="fname" maxlength="50" required></div>
+      <div class="f"><label for="sl">Last name</label><input id="sl" name="lname" maxlength="50" required></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="se">Email</label><input id="se" name="email" type="email" maxlength="150" required></div>
+      <div class="f"><label for="sp">Temporary password (8+)</label><input id="sp" name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="sd">Date of birth</label><input id="sd" name="date_of_birth" type="date" required></div>
+      <div class="f"><label for="sj">Job title</label><input id="sj" name="job_title" maxlength="100" required></div>
+      <div class="f"><label for="ss">Start date</label><input id="ss" name="start_date" type="date" required></div>
+    </div>
+    <label class="check"><input type="checkbox" name="is_supervisor"> Supervises students</label>
+    <div><button class="btn primary">Create the account</button></div>
+  </form></details>
+</div>
+
+<div class="tw"><table>
+  <thead><tr><th>NGO</th><th>Field</th><th>Contact</th><th class="num">Staff</th><th class="num">Opps</th><th>Verification</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr><td><a href="{{ url_for('public.ngo_detail', institution_id=r.institution_id) }}"><b>{{ r.name }}</b></a><br><span class="small muted">{{ r.address }}</span>{% if not r.accepts_volunteers %}<br><span class="pill bad">Not taking volunteers</span>{% endif %}</td>
+    <td class="small">{{ r.category_name }}</td>
+    <td class="small">{{ r.contact_name }}<br>{{ r.contact_phone }}<br>{{ r.contact_email }}</td>
+    <td class="num">{{ r.staff }}</td><td class="num">{{ r.opps }}</td>
+    <td>{{ m.pill(r.verification_status or 'Not verified') }}{% if r.verification_date %}<br><span class="small muted">{{ r.verification_date|d }}{% if r.verifier_fname %} · {{ r.verifier_fname }} {{ r.verifier_lname }}{% endif %}</span>{% endif %}</td>
+    <td class="nowrap">{% if r.verification_status != 'Verified' %}
+      <form method="post" class="i">{{ m.csrf() }}<input type="hidden" name="form" value="verify"><input type="hidden" name="institution_id" value="{{ r.institution_id }}">
+        <button class="btn sm primary" name="decision" value="verify">Verify</button>
+        {% if r.verification_status != 'Rejected' %}<button class="btn sm danger" name="decision" value="reject">Reject</button>{% endif %}</form>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

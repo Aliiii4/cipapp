@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}{{ s.fname }} {{ s.lname }}{% endblock %}
+{% block content %}
+{% if user.role != 'registrar' %}<a class="back" href="{{ url_for('cip.dashboard') }}">← All students</a>{% endif %}
+{% call m.head(s.fname ~ ' ' ~ s.lname, s.major ~ ' · ' ~ s.year_status ~ ' · ID ' ~ s.university_id ~ ' · ' ~ s.email) %}
+  <span class="pill {{ s.stage[1] }}">{{ s.stage[0] }}</span>
+  <a class="btn" href="{{ url_for('messages.new', to=s.user_id) }}">Message</a>
+  <button class="btn" onclick="window.print()">Print for the round table</button>
+{% endcall %}
+<div class="kpis">
+  <div class="kpi"><b>{{ s.logged_hours|h }} h</b><span>logged</span></div>
+  <div class="kpi"><b>{{ s.approved_hours|h }} / {{ MIN_HOURS|h }} h</b><span>approved by the CIP office</span></div>
+  <div class="kpi"><b>{{ s.validated_evaluations }} / {{ s.evaluations }}</b><span>evaluations validated</span></div>
+  <div class="kpi"><b>{{ m.pill(s.grant_status or 'Not requested') }}</b><span>course access</span></div>
+</div>
+
+<div class="sec"><h2>Placements</h2>
+{% if apps %}<div class="tw"><table><thead><tr><th>Opportunity</th><th>Status</th><th>Timesheet</th><th class="num">Hours</th><th>Evaluation</th></tr></thead><tbody>
+{% for a in apps %}<tr><td><b>{{ a.title }}</b><br><span class="small muted">{{ a.institution }} · {{ a.semester }}</span></td><td>{{ m.pill(a.status) }}</td>
+  <td>{% if a.timesheet_id %}<a href="{{ url_for('timesheets.view', timesheet_id=a.timesheet_id) }}">{{ a.timesheet_status }}</a>{% else %}—{% endif %}</td>
+  <td class="num">{{ a.total_hours|h if a.timesheet_id else '—' }}</td><td>{% if a.eval_id %}{{ m.pill(a.validation_status) }}{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ m.empty('No application') }}{% endif %}</div>
+
+<div class="sec"><h2>Evaluation sheets</h2>
+{% for e in evals %}<article class="opp"><div class="opp-top"><div><h3>{{ e.institution }}</h3><div class="meta"><span>{{ e.worked_hours|h }} h</span><span>by {{ e.writer_fname }} {{ e.writer_lname }}</span></div></div>
+  <div class="chips">{{ m.pill(e.overall_satisfaction) }} {{ m.pill(e.validation_status) }}</div></div><p>{{ e.eval_report }}</p></article>
+{% else %}{{ m.empty('No evaluation yet') }}{% endfor %}</div>
+
+<div class="two sec">
+  <div><h2>Skills</h2>{% if skills %}<div class="chips">{% for k in skills %}<span class="chip">{{ k.skill_name }} <i>{{ k.level }}</i></span>{% endfor %}</div>{% else %}<p class="muted">None listed.</p>{% endif %}</div>
+  <div><h2>Course access</h2>
+    {% for gr in grants %}<p>{{ m.pill(gr.grant_status) }} <span class="small muted">requested {{ gr.requested_at|dt }} by {{ gr.req_fname }} {{ gr.req_lname }}{% if gr.processed_by %} · processed by {{ gr.proc_fname }} {{ gr.proc_lname }} {{ gr.granted_at|dt if gr.granted_at else '' }}{% endif %}</span></p>
+    {% else %}<p class="muted">Not requested yet.</p>{% endfor %}</div>
+</div>
+
+<div class="sec"><h2>Tasks done</h2>
+{% if tasks %}<div class="rows">{% for t in tasks %}<div class="rowi"><div class="m"><b>{{ t.task_title }}</b><span class="small muted">{{ t.institution }} · {{ t.scheduled_date|d }} {{ t.start_time|t }}–{{ t.end_time|t }}</span></div>{{ m.pill(t.status) }}</div>{% endfor %}</div>
+{% else %}<p class="muted">No task.</p>{% endif %}</div>
+
+{% if issues %}<div class="sec"><h2>Issues reported</h2>{% for i in issues %}{{ m.issue_card(i) }}{% endfor %}</div>{% endif %}
+{% endblock %}

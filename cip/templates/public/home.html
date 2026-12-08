@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}How CIP works{% endblock %}
+{% block hero %}
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Civic Involvement Program</span>
+    <h1>Your CIP fieldwork, from choosing an NGO to adding the course.</h1>
+    <p>CIP is the AUI course on civic engagement (prerequisite: FYE 2). Before adding it, you complete at least
+      {{ MIN_HOURS|h }} hours of fieldwork with an NGO certified by the CIP office. This app replaces the paper list,
+      the paper timesheet and the emails between you, the NGO, the CIP office and the Registrar.</p>
+    <div class="actions">
+      {% if user %}<a class="btn primary" href="{{ my_home }}">Go to my space</a>
+      {% else %}<a class="btn primary" href="{{ url_for('auth.register') }}">Create a student account</a>
+      <a class="btn" href="{{ url_for('auth.login') }}">Sign in</a>{% endif %}
+      <a class="btn" href="{{ url_for('public.ngos') }}">See the certified NGOs</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="kpis">
+  <div class="kpi"><b>{{ stats.ngos }}</b><span>verified partner NGOs</span></div>
+  <div class="kpi"><b>{{ stats.opportunities }}</b><span>opportunities certified for CIP now</span></div>
+  <div class="kpi"><b>{{ stats.students }}</b><span>students on the platform</span></div>
+  <div class="kpi"><b>{{ stats.granted }}</b><span>students given access to add CIP</span></div>
+</div>
+
+<div class="sec">
+  <h2>The process, step by step</h2>
+  <ol class="process">
+    <li><div><span class="who-tag">Student · CIP office</span><h3>Get the list of certified NGOs</h3>
+      <p>The CIP office keeps the list of NGOs accepted for the fieldwork component, with their location, contact,
+        field of interest and main activities. It is published here, always up to date.</p></div></li>
+    <li><div><span class="who-tag">Student · NGO</span><h3>Choose an NGO and agree on your tasks</h3>
+      <p>Apply to an opportunity. When the NGO accepts you, you agree together on the tasks, which the NGO plans in the app.</p></div></li>
+    <li><div><span class="who-tag">Student · NGO</span><h3>Fill the timesheet each day you work</h3>
+      <p>The timesheet from the CIP office is now online: each day records when you worked. The NGO checks each day,
+        then signs the whole timesheet when your fieldwork is over.</p></div></li>
+    <li><div><span class="who-tag">NGO · CIP office</span><h3>The NGO sends its evaluation</h3>
+      <p>The NGO fills the evaluation sheet about you and sends it to the CIP office, which validates it.
+        It is one component of your CIP grade.</p></div></li>
+    <li><div><span class="who-tag">CIP office · Registrar</span><h3>The CIP office informs the Registrar</h3>
+      <p>Once you reach {{ MIN_HOURS|h }} approved hours, the CIP office informs the Registrar, who gives you access
+        to add the CIP course on the AUI website.</p></div></li>
+    <li><div><span class="who-tag">Student · Professors · CIP officers</span><h3>Final report and round table</h3>
+      <p>You write a final report about your fieldwork and discuss it at a round table: what you did, the value you
+        added and what you learned. Timesheet, evaluation, report and round table make up your final grade.</p></div></li>
+  </ol>
+</div>
+{% endblock %}

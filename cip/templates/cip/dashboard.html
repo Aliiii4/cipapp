@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Students{% endblock %}
+{% block content %}
+{{ m.head('CIP students', 'Where every student stands in the process. Open a student to prepare their round table: placements, hours, evaluation, tasks and issues.') }}
+{% if user.role == 'cip' %}
+<div class="kpis" style="margin-bottom:24px">
+  <a class="kpi" href="{{ url_for('cip.course_access') }}"><b>{{ eligible }}</b><span>eligible — inform the Registrar</span></a>
+  <a class="kpi" href="{{ url_for('cip.timesheets') }}"><b>{{ counts.timesheets }}</b><span>signed timesheets to approve</span></a>
+  <a class="kpi" href="{{ url_for('cip.evaluations') }}"><b>{{ counts.evaluations }}</b><span>evaluations to validate</span></a>
+  <a class="kpi" href="{{ url_for('cip.certifications') }}"><b>{{ counts.to_certify }}</b><span>opportunities without valid certification</span></a>
+  <a class="kpi" href="{{ url_for('cip.institutions') }}"><b>{{ counts.ngos }}</b><span>NGOs not verified</span></a>
+</div>
+{% endif %}
+<form method="get" class="inline" style="margin-bottom:14px">
+  <div class="f"><label for="q">Find a student</label><input id="q" name="q" value="{{ q }}" placeholder="Name, ID or major" style="min-width:240px"></div>
+  <button class="btn primary">Search</button>{% if q %}<a class="btn" href="{{ url_for('cip.dashboard') }}">Clear</a>{% endif %}
+</form>
+<div class="tw"><table>
+  <thead><tr><th>Student</th><th>Major</th><th>NGO</th><th class="num">Logged h</th><th class="num">Approved h</th><th>Evaluation</th><th>Stage</th></tr></thead>
+  <tbody>{% for s in students %}
+  <tr><td><a href="{{ url_for('cip.student', student_id=s.user_id) }}"><b>{{ s.fname }} {{ s.lname }}</b></a><br><span class="small muted">{{ s.university_id }} · {{ s.year_status }}</span></td>
+    <td class="small">{{ s.major }}</td><td class="small">{{ s.placements or '—' }}</td>
+    <td class="num">{{ s.logged_hours|h }}</td>
+    <td class="num">{{ s.approved_hours|h }}<div class="track" style="margin-top:4px"><div class="fill{% if s.approved_hours >= MIN_HOURS %} good{% endif %}" style="width:{{ [100, (100 * (s.approved_hours|float) / MIN_HOURS)|round]|min }}%"></div></div></td>
+    <td>{% if s.validated_evaluations %}<span class="pill good">Validated</span>{% elif s.evaluations %}<span class="pill warn">Pending</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td><span class="pill {{ s.stage[1] }}">{{ s.stage[0] }}</span></td></tr>
+  {% else %}<tr><td colspan="7" class="muted">No student found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+{{ m.head(title, lede) }}
+{% if rows %}
+<div class="tw"><table>
+  <thead><tr><th>#</th><th>Student</th><th>Opportunity</th>{% if show_institution %}<th>NGO</th>{% endif %}<th class="num">Days</th><th class="num">Hours</th><th>Status</th><th>Signed</th><th>Approved</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr><td>{{ r.timesheet_id }}</td><td><b>{{ r.fname }} {{ r.lname }}</b></td><td class="small">{{ r.title }}</td>
+    {% if show_institution %}<td class="small">{{ r.institution }}</td>{% endif %}
+    <td class="num">{{ r.days }}</td><td class="num">{{ r.total_hours|h }}</td><td>{{ m.pill(r.status) }}</td>
+    <td class="small nowrap">{{ r.signed_at|d }}</td><td class="small nowrap">{{ r.approved_at|d }}</td>
+    <td><a class="btn sm{% if (r.status == 'Submitted' and user.role == 'ngo') or (r.status == 'Signed' and user.role == 'cip') %} primary{% endif %}" href="{{ url_for('timesheets.view', timesheet_id=r.timesheet_id) }}">Open</a></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}{{ m.empty('No timesheet yet', 'Timesheets appear when a student is accepted by an NGO.') }}{% endif %}
+{% endblock %}

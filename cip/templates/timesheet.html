@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Timesheet — {{ ts.fname }} {{ ts.lname }}{% endblock %}
+{% block content %}
+<a class="back" href="javascript:history.back()">← Back</a>
+{% call m.head('Timesheet #' ~ ts.timesheet_id, ts.fname ~ ' ' ~ ts.lname ~ ' (' ~ ts.university_id ~ ') · ' ~ ts.title ~ ' · ' ~ ts.institution) %}
+  <button class="btn" onclick="window.print()">Print</button>
+{% endcall %}
+
+<div class="kpis">
+  <div class="kpi"><b>{{ ts.total_hours|h }} h</b><span>total on this timesheet</span>
+    <div class="track" style="margin-top:8px"><div class="fill{% if ts.total_hours >= MIN_HOURS %} good{% endif %}" style="width:{{ [100, (100 * (ts.total_hours|float) / MIN_HOURS)|round]|min }}%"></div></div></div>
+  <div class="kpi"><b>{{ entries|length }}</b><span>day(s) worked</span></div>
+  <div class="kpi"><b>{{ m.pill(ts.status) }}</b><span>
+    {% if ts.status == 'Draft' %}being filled{% elif ts.status == 'Submitted' %}waiting for the NGO's signature
+    {% elif ts.status == 'Signed' %}signed by {{ ts.signer_fname }} {{ ts.signer_lname }} on {{ ts.signed_at|dt }} — waiting for the CIP office
+    {% else %}approved by the CIP office on {{ ts.approved_at|dt }}{% endif %}</span></div>
+</div>
+
+<div class="sec">
+  <h2>Days worked</h2>
+  {% if entries %}
+  <div class="tw"><table>
+    <thead><tr><th>Date</th><th>Start</th><th>End</th><th class="num">Hours</th><th>NGO check</th>{% if ts.can_edit %}<th></th>{% endif %}</tr></thead>
+    <tbody>{% for e in entries %}
+    <tr><td>{{ e.date.strftime('%a %d %b %Y') }}</td><td>{{ e.start_time|t }}</td><td>{{ e.end_time|t }}</td><td class="num">{{ e.hours|h }}</td>
+      <td>{% if ts.status in ['Signed', 'Approved'] %}<span class="pill good">Signed</span>{% else %}<span class="pill">Not signed yet</span>{% endif %}</td>
+      {% if ts.can_edit %}<td><form method="post" action="{{ url_for('timesheets.entries', timesheet_id=ts.timesheet_id) }}" class="i">{{ m.csrf() }}
+        <input type="hidden" name="date" value="{{ e.date }}"><button class="btn sm danger" name="action" value="delete">Remove</button></form></td>{% endif %}</tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}{{ m.empty('No day recorded yet', 'Add each day you worked at the NGO with your start and end time.') }}{% endif %}
+
+  {% if ts.can_edit %}
+  <form method="post" action="{{ url_for('timesheets.entries', timesheet_id=ts.timesheet_id) }}" class="inline box" style="margin-top:14px">
+    {{ m.csrf() }}
+    <div class="f"><label for="date">Day</label><input id="date" type="date" name="date" required max="{{ today }}"></div>
+    <div class="f"><label for="start_time">Start</label><input id="start_time" type="time" name="start_time" required></div>
+    <div class="f"><label for="end_time">End</label><input id="end_time" type="time" name="end_time" required></div>
+    <button class="btn primary" name="action" value="add">Add the day</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="sec">
+  <h2>Next step</h2>
+  <div class="box">
+  {% if ts.status == 'Draft' %}
+    {% if ts.is_owner %}
+      <p>When your fieldwork at {{ ts.institution }} is finished, submit the timesheet. The NGO checks every day and signs it.</p>
+      <form method="post" action="{{ url_for('timesheets.status', timesheet_id=ts.timesheet_id) }}" style="margin-top:10px">{{ m.csrf() }}
+        <button class="btn primary" name="action" value="submit"{% if not entries %} disabled{% endif %}>Submit to the NGO for signature</button></form>
+    {% else %}<p class="muted">The student is still filling the timesheet.</p>{% endif %}
+  {% elif ts.status == 'Submitted' %}
+    {% if ts.is_ngo %}
+      <p>Check each day above (add or remove days if needed). Signing confirms the whole timesheet and sends it to the CIP office.</p>
+      <form method="post" action="{{ url_for('timesheets.status', timesheet_id=ts.timesheet_id) }}" style="margin-top:10px">{{ m.csrf() }}
+        <button class="btn primary" name="action" value="sign">Sign the whole timesheet ({{ ts.total_hours|h }} h)</button>
+        <button class="btn" name="action" value="return">Send back to the student</button></form>
+    {% else %}<p class="muted">Waiting for {{ ts.institution }} to check and sign the timesheet.</p>{% endif %}
+  {% elif ts.status == 'Signed' %}
+    {% if ts.is_cip %}
+      <p>{{ ts.institution }} signed this timesheet. Approving it counts the {{ ts.total_hours|h }} hours towards the {{ MIN_HOURS|h }}-hour requirement.</p>
+      <form method="post" action="{{ url_for('timesheets.status', timesheet_id=ts.timesheet_id) }}" style="margin-top:10px">{{ m.csrf() }}
+        <button class="btn primary" name="action" value="approve">Approve the hours</button>
+        <button class="btn" name="action" value="reject">Send back to the NGO</button></form>
+    {% else %}<p class="muted">Signed by the NGO. Waiting for the CIP office's approval.</p>{% endif %}
+  {% else %}
+    <p>Approved. {% if ts.is_owner %}The NGO now writes your evaluation; when you have {{ MIN_HOURS|h }} approved hours, the CIP office informs the Registrar.{% endif %}</p>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

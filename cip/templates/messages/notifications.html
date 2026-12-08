@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+{% call m.head('Notifications') %}
+  {% if unread_count %}<form method="post" class="i">{{ m.csrf() }}<button class="btn">Mark all as read</button></form>{% endif %}
+{% endcall %}
+{% if rows %}
+<div class="rows">{% for n in rows %}
+  <div class="rowi{% if not n.notif_is_read %} unread{% endif %}"><div class="m">{{ n.notif_content }}</div><span class="small muted nowrap">{{ n.notif_created_at|dt }}</span></div>
+{% endfor %}</div>
+{% else %}{{ m.empty('No notification') }}{% endif %}
+{% endblock %}

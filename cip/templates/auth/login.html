@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="two" style="align-items:start">
+  <section class="box">
+    <h1 style="margin-bottom:6px">Sign in</h1>
+    <p class="muted" style="margin-bottom:16px">Students, NGO staff, CIP office, Registrar and faculty use the same sign-in.</p>
+    <form method="post" class="form">
+      {{ m.csrf() }}
+      <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required autofocus></div>
+      <div class="f"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <div><button class="btn primary">Sign in</button></div>
+      <p class="small muted">No account yet? Students can <a href="{{ url_for('auth.register') }}">sign up here</a>. NGO staff accounts are created by the CIP office.</p>
+    </form>
+  </section>
+  {% if demo_users %}
+  <section class="box">
+    <h2 style="margin-bottom:4px">Demo accounts</h2>
+    <p class="muted small" style="margin-bottom:14px">The sample database stores only password hashes, so for the demo you can sign in as any sample user with one click.
+      Turn this off in production with <code>DEMO_LOGIN=0</code>.</p>
+    <div class="demo">
+      {% for role, label in [('student', 'Students'), ('ngo', 'NGO staff'), ('cip', 'CIP office'), ('registrar', 'Registrar'), ('faculty', 'Faculty / other AUI staff')] %}
+      <div><h4 style="margin-top:0">{{ label }}</h4>
+        <div class="demo-group">
+          {% for u in demo_users if u.role == role %}
+          <form method="post" action="{{ url_for('auth.demo_login') }}" class="i">{{ m.csrf() }}<input type="hidden" name="user_id" value="{{ u.user_id }}">
+            <button title="{{ u.title }}{% if u.institution_name %} · {{ u.institution_name }}{% endif %}">{{ u.fname }} {{ u.lname }}</button></form>
+          {% endfor %}
+        </div></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

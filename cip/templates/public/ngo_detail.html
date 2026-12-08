@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}{{ ngo.name }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('public.ngos') }}">← All NGOs</a>
+<div class="head"><div><span class="eyebrow">{{ ngo.category_name }}</span><h1>{{ ngo.name }}</h1><p class="lede">{{ ngo.description }}</p></div></div>
+<div class="detail">
+  <div>
+    <h2>Opportunities</h2>
+    {% for o in opps %}
+    <article class="opp">
+      <div class="opp-top">
+        <div><h3>{{ o.title }}</h3>
+          <div class="meta"><span>{{ o.semester }}</span><span>{{ o.mode }}</span><span>{{ o.location }}</span>
+            <span>{{ o.seats_taken }}/{{ o.capacity }} places taken</span></div></div>
+        {% if o.is_certified %}<span class="pill good">Certified until {{ o.valid_until|d }}</span>
+        {% elif o.certif_status == 'Rejected' %}<span class="pill bad">Not certified</span>
+        {% elif o.certif_status %}<span class="pill">Certification expired</span>
+        {% else %}<span class="pill warn">Waiting for certification</span>{% endif %}
+      </div>
+      <p>{{ o.description }}</p>
+      <h4>Skills</h4>{{ m.skills(o.skills) }}
+      {% if user and user.role == 'student' and o.is_certified %}
+        <p style="margin-top:12px"><a class="btn primary sm" href="{{ url_for('student.opportunities') }}#o{{ o.institution_id }}-{{ o.opp_num }}">Apply from my opportunities</a></p>
+      {% endif %}
+    </article>
+    {% else %}{{ m.empty('No opportunity yet', 'This NGO has not published an opportunity.') }}{% endfor %}
+
+    {% if tasks %}
+    <div class="sec"><h2>Main activities</h2>
+      <div class="rows">{% for t in tasks %}<div class="rowi"><div class="m"><b>{{ t.task_title }}</b><span class="muted small">{{ t.opportunity }}</span></div>
+        <div class="s"><span class="pill">{{ t.task_type }}</span><span class="small muted">{{ t.task_estimated_hours|h }} h</span></div></div>{% endfor %}</div>
+    </div>
+    {% endif %}
+  </div>
+  <aside class="box">
+    <h3>Contact</h3>
+    <div class="kv"><span>Contact person</span><b>{{ ngo.contact_name }}</b></div>
+    <div class="kv"><span>Title</span><b>{{ ngo.contact_title }}</b></div>
+    <div class="kv"><span>Phone</span><b><a href="tel:{{ ngo.contact_phone|replace(' ', '') }}">{{ ngo.contact_phone }}</a></b></div>
+    <div class="kv"><span>Email</span><b><a href="mailto:{{ ngo.contact_email }}">{{ ngo.contact_email }}</a></b></div>
+    <div class="kv"><span>Address</span><b>{{ ngo.address }}</b></div>
+    <div class="kv"><span>Takes volunteers</span><b>{{ 'Yes' if ngo.accepts_volunteers else 'Not at the moment' }}</b></div>
+    <div class="kv"><span>CIP verification</span><b>{{ m.pill(ngo.verification_status) }}{% if ngo.verification_date %} <span class="small muted">{{ ngo.verification_date|d }}</span>{% endif %}</b></div>
+  </aside>
+</div>
+{% endblock %}

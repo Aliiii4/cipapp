@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Evaluations{% endblock %}
+{% block content %}
+{{ m.head('Evaluation sheets from the NGOs', 'Validate each evaluation. It is a component of the student\'s CIP grade.') }}
+{% for e in rows %}
+<article class="opp">
+  <div class="opp-top">
+    <div><h3><a href="{{ url_for('cip.student', student_id=e.applicant_id) }}" style="color:inherit">{{ e.fname }} {{ e.lname }}</a></h3>
+      <div class="meta"><span>{{ e.institution }}</span><span>{{ e.title }}</span><span>{{ e.worked_hours|h }} h evaluated</span>
+        <span>timesheet {{ e.total_hours|h }} h</span><span>by {{ e.writer_fname }} {{ e.writer_lname }}</span></div></div>
+    <div class="chips">{{ m.pill(e.overall_satisfaction) }} {{ m.pill(e.validation_status) }}</div>
+  </div>
+  <p>{{ e.eval_report }}</p>
+  {% if e.validation_status == 'Pending' and user.role == 'cip' %}
+  <form method="post" style="margin-top:12px">{{ m.csrf() }}<input type="hidden" name="eval_id" value="{{ e.eval_id }}">
+    <button class="btn primary" name="decision" value="validate">Validate</button>
+    <button class="btn danger" name="decision" value="reject">Reject</button></form>
+  {% elif e.validated_by %}<p class="small muted" style="margin-top:8px">{{ e.validation_status }} by {{ e.validator_fname }} {{ e.validator_lname }} on {{ e.validation_date|d }}</p>{% endif %}
+</article>
+{% else %}{{ m.empty('No evaluation yet') }}{% endfor %}
+{% endblock %}

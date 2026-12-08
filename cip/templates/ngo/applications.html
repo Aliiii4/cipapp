@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+{{ m.head('Applications', 'Students who want to do their CIP fieldwork with you. Accepting a student creates their timesheet.') }}
+<h2>Waiting for a decision ({{ pending|length }})</h2>
+{% for a in pending %}
+<article class="opp">
+  <div class="opp-top">
+    <div><h3>{{ a.fname }} {{ a.lname }}</h3>
+      <div class="meta"><span>{{ a.major }}</span><span>{{ a.year_status }}</span><span>ID {{ a.university_id }}</span><span><a href="mailto:{{ a.email }}">{{ a.email }}</a></span></div></div>
+    <div class="s">
+      <form method="post" action="{{ url_for('ngo.decide', app_id=a.application_id) }}" class="i">{{ m.csrf() }}
+        <button class="btn primary" name="decision" value="accept"{% if a.seats_taken >= a.capacity %} disabled title="Full"{% endif %}>Accept</button>
+        <button class="btn danger" name="decision" value="reject">Reject</button></form>
+      <a class="btn" href="{{ url_for('messages.new', to=a.applicant_id) }}">Message</a>
+    </div>
+  </div>
+  <p><b>{{ a.title }}</b> <span class="muted small">· {{ a.seats_taken }}/{{ a.capacity }} places taken</span></p>
+  <p class="small muted">Skills: {{ a.student_skills or 'none listed' }}</p>
+</article>
+{% else %}{{ m.empty('Nothing to decide', 'New applications will appear here.') }}{% endfor %}
+
+<div class="sec"><h2>Decided</h2>
+{% if decided %}
+<div class="tw"><table><thead><tr><th>Student</th><th>Opportunity</th><th>Status</th><th>Decided by</th><th>When</th></tr></thead><tbody>
+{% for a in decided %}<tr><td>{{ a.fname }} {{ a.lname }}</td><td class="small">{{ a.title }}</td><td>{{ m.pill(a.status) }}</td>
+  <td class="small">{{ (a.decider_fname ~ ' ' ~ a.decider_lname) if a.decider_fname else '—' }}</td><td class="small nowrap">{{ a.decided_at|dt }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}{{ m.empty('No decision yet') }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Opportunities{% endblock %}
+{% block content %}
+{{ m.head('Our opportunities', 'Publish the fieldwork you offer. The CIP office certifies each opportunity before students can apply.') }}
+<details class="add"><summary>+ New opportunity</summary>
+<form method="post" class="form">
+  {{ m.csrf() }}
+  <div class="f"><label for="title">Title</label><input id="title" name="title" maxlength="100" required></div>
+  <div class="f"><label for="description">Description of the work</label><textarea id="description" name="description" required></textarea></div>
+  <div class="row">
+    <div class="f"><label for="location">Location</label><input id="location" name="location" maxlength="200" required></div>
+    <div class="f"><label for="mode">Mode</label><select id="mode" name="mode">{% for x in modes %}<option>{{ x }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="row">
+    <div class="f"><label for="capacity">Places</label><input id="capacity" name="capacity" type="number" min="1" value="3" required></div>
+    <div class="f"><label for="semester">Semester</label><input id="semester" name="semester" maxlength="30" placeholder="Spring 2027" required></div>
+  </div>
+  <fieldset class="box"><legend class="small"><b>Skills</b> (tick, then mark the required ones)</legend>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px">
+    {% for s in skills %}<div><label class="check"><input type="checkbox" name="skills" value="{{ s.skill_id }}"> {{ s.skill_name }}</label>
+      <label class="check small muted" style="margin-left:22px"><input type="checkbox" name="mandatory_{{ s.skill_id }}"> required</label></div>{% endfor %}
+    </div></fieldset>
+  <div><button class="btn primary">Publish</button></div>
+</form></details>
+
+{% for o in opps %}
+<article class="opp">
+  <div class="opp-top">
+    <div><h3>{{ o.title }}</h3>
+      <div class="meta"><span>{{ o.semester }}</span><span>{{ o.mode }}</span><span>{{ o.location }}</span>
+        <span>{{ o.seats_taken }}/{{ o.capacity }} places taken</span><span>{{ o.pending_count }} pending</span></div></div>
+    {% if o.is_certified %}<span class="pill good">Certified until {{ o.valid_until|d }}</span>
+    {% elif o.certif_status == 'Rejected' %}<span class="pill bad">Certification rejected</span>
+    {% elif o.certif_status %}<span class="pill">Certification expired</span>
+    {% else %}<span class="pill warn">Waiting for CIP certification</span>{% endif %}
+  </div>
+  <p>{{ o.description }}</p>
+  <h4>Skills</h4>{{ m.skills(o.skills) }}
+  <form method="post" action="{{ url_for('ngo.capacity', opp_num=o.opp_num) }}" class="inline" style="margin-top:12px">{{ m.csrf() }}
+    <div class="f"><label for="c{{ o.opp_num }}">Places</label><input id="c{{ o.opp_num }}" name="capacity" type="number" min="1" value="{{ o.capacity }}" style="width:90px"></div>
+    <button class="btn sm">Update places</button></form>
+</article>
+{% else %}{{ m.empty('No opportunity yet', 'Publish your first opportunity above.') }}{% endfor %}
+{% endblock %}

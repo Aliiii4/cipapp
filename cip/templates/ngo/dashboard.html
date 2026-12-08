@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}{{ ngo.name }}{% endblock %}
+{% block content %}
+{% call m.head(ngo.name, ngo.category_name ~ ' · ' ~ ngo.address) %}
+  {{ m.pill(ngo.verification_status or 'Not verified') }}
+{% endcall %}
+<div class="kpis">
+  <a class="kpi" href="{{ url_for('ngo.applications') }}"><b>{{ counts.pending }}</b><span>applications to decide</span></a>
+  <a class="kpi" href="{{ url_for('ngo.timesheets') }}"><b>{{ counts.to_sign }}</b><span>timesheets to sign</span></a>
+  <a class="kpi" href="{{ url_for('ngo.evaluations') }}"><b>{{ counts.to_evaluate }}</b><span>evaluations to write</span></a>
+  <a class="kpi" href="{{ url_for('ngo.issues') }}"><b>{{ counts.open_issues }}</b><span>open issues</span></a>
+</div>
+{% if ngo.verification_status != 'Verified' %}<div class="flashes" style="margin-top:16px"><div class="flash warn">Your institution is not verified by the CIP office yet. Students can't apply until it is verified and your opportunities are certified.</div></div>{% endif %}
+<div class="sec">
+  <h2>Our CIP students ({{ counts.active }} active)</h2>
+  {% if students %}
+  <div class="rows">{% for s in students %}
+    <div class="rowi"><div class="m"><b>{{ s.fname }} {{ s.lname }}</b><span class="small muted">{{ s.title }}</span></div>
+      <div class="s">{{ m.pill(s.status) }}
+        {% if s.timesheet_id %}<a class="btn sm" href="{{ url_for('timesheets.view', timesheet_id=s.timesheet_id) }}">Timesheet · {{ s.total_hours|h }} h · {{ s.timesheet_status }}</a>{% endif %}</div></div>
+  {% endfor %}</div>
+  {% else %}{{ m.empty('No student yet', 'Accepted students appear here.') }}{% endif %}
+</div>
+<div class="sec box"><h3>Contact person shown to students</h3>
+  <p class="muted">{{ ngo.contact_name }} · {{ ngo.contact_phone }} · {{ ngo.contact_email }} — to change it, contact the CIP office.</p></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Q{{ q[0] }} · {{ q[2] }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('reports.index') }}">← All reports</a>
+{% call m.head('Q' ~ q[0] ~ ' · ' ~ q[2], q[3]) %}
+  <span class="pill">{{ q[1] }}</span>
+  {% if prev %}<a class="btn sm" href="{{ url_for('reports.run', number=prev) }}">← Q{{ prev }}</a>{% endif %}
+  {% if next %}<a class="btn sm" href="{{ url_for('reports.run', number=next) }}">Q{{ next }} →</a>{% endif %}
+{% endcall %}
+{% if q[5] %}
+<form method="get" class="inline" style="margin-bottom:14px">
+  <div class="f"><label for="p">{{ q[5][1] }}</label><input id="p" name="{{ q[5][0] }}" value="{{ value }}" style="min-width:260px"></div>
+  <button class="btn primary">Run</button>
+</form>
+{% endif %}
+{% if rows %}
+<div class="tw"><table><thead><tr>{% for h in heads %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in rows %}<tr>{% for h in heads %}<td>{{ r[h]|cell }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+<p class="small muted" style="margin-top:8px">{{ rows|length }} row{{ '' if rows|length == 1 else 's' }}</p>
+{% else %}{{ m.empty('No row', 'The query returned no result.') }}{% endif %}
+<details class="sec"><summary class="small"><b>SQL</b></summary><pre class="sql">{{ q[4] }}</pre></details>
+{% endblock %}

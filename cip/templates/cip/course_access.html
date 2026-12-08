@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Course access{% endblock %}
+{% block content %}
+{{ m.head('Inform the Registrar', 'Students with at least ' ~ (MIN_HOURS|h) ~ ' approved fieldwork hours and a validated evaluation can be given access to add the CIP course.') }}
+<h2>Eligible ({{ eligible|length }})</h2>
+{% if eligible %}
+<div class="rows">{% for s in eligible %}
+  <div class="rowi"><div class="m"><a href="{{ url_for('cip.student', student_id=s.user_id) }}"><b>{{ s.fname }} {{ s.lname }}</b></a>
+    <span class="small muted">{{ s.university_id }} · {{ s.major }} · {{ s.approved_hours|h }} approved h · {{ s.placements }}</span></div>
+    <form method="post" class="i">{{ m.csrf() }}<input type="hidden" name="student_id" value="{{ s.user_id }}"><button class="btn primary">Inform the Registrar</button></form></div>
+{% endfor %}</div>
+{% else %}{{ m.empty('No student is eligible right now') }}{% endif %}
+
+{% if almost %}
+<div class="sec"><h2>In progress ({{ almost|length }})</h2>
+<div class="tw"><table><thead><tr><th>Student</th><th class="num">Logged h</th><th class="num">Approved h</th><th>Missing</th></tr></thead><tbody>
+{% for s in almost %}<tr><td><a href="{{ url_for('cip.student', student_id=s.user_id) }}">{{ s.fname }} {{ s.lname }}</a></td>
+  <td class="num">{{ s.logged_hours|h }}</td><td class="num">{{ s.approved_hours|h }}</td>
+  <td class="small">{% set miss = [] %}{% if s.approved_hours < MIN_HOURS %}{% set _ = miss.append(((MIN_HOURS - (s.approved_hours|float))|h) ~ ' approved h') %}{% endif %}{% if not s.validated_evaluations %}{% set _ = miss.append('validated evaluation') %}{% endif %}{{ miss|join(', ') }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endif %}
+
+<div class="sec"><h2>Requests sent to the Registrar</h2>
+{% if grants %}
+<div class="tw"><table><thead><tr><th>Student</th><th>Status</th><th>Requested</th><th>Processed</th></tr></thead><tbody>
+{% for gr in grants %}<tr><td>{{ gr.fname }} {{ gr.lname }} <span class="small muted">{{ gr.university_id }}</span></td><td>{{ m.pill(gr.grant_status) }}</td>
+  <td class="small">{{ gr.requested_at|dt }}<br>{{ gr.req_fname }} {{ gr.req_lname }}</td>
+  <td class="small">{% if gr.processed_by %}{{ gr.granted_at|dt if gr.granted_at else '' }}<br>{{ gr.proc_fname }} {{ gr.proc_lname }}{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}{{ m.empty('No request yet') }}{% endif %}
+</div>
+{% endblock %}

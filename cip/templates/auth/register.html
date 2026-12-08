@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Student sign up{% endblock %}
+{% block content %}
+{{ m.head('Create your student account', 'Reminder: the CIP course requires FYE 2. The Registrar checks it before giving you access to add the course.') }}
+<form method="post" class="form box">
+  {{ m.csrf() }}
+  <div class="row">
+    <div class="f"><label for="fname">First name</label><input id="fname" name="fname" value="{{ form.fname }}" required maxlength="50"></div>
+    <div class="f"><label for="lname">Last name</label><input id="lname" name="lname" value="{{ form.lname }}" required maxlength="50"></div>
+  </div>
+  <div class="f"><label for="email">AUI email</label><input id="email" name="email" type="email" value="{{ form.email }}" required maxlength="150" placeholder="x.name@aui.ma"></div>
+  <div class="row">
+    <div class="f"><label for="university_id">University ID</label><input id="university_id" name="university_id" value="{{ form.university_id }}" required maxlength="20"></div>
+    <div class="f"><label for="date_of_birth">Date of birth</label><input id="date_of_birth" name="date_of_birth" type="date" value="{{ form.date_of_birth }}" required max="{{ today }}"></div>
+  </div>
+  <div class="row">
+    <div class="f"><label for="major">Major</label><input id="major" name="major" value="{{ form.major }}" required maxlength="100"></div>
+    <div class="f"><label for="year_status">Year</label>
+      <select id="year_status" name="year_status" required>{% for y in ['Freshman', 'Sophomore', 'Junior', 'Senior'] %}<option{% if form.year_status == y %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="row">
+    <div class="f"><label for="password">Password (8+ characters)</label><input id="password" name="password" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="f"><label for="password2">Repeat password</label><input id="password2" name="password2" type="password" minlength="8" required autocomplete="new-password"></div>
+  </div>
+  <div><button class="btn primary">Create my account</button></div>
+</form>
+{% endblock %}

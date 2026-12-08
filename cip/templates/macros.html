@@ -1,0 +1,53 @@
+{% macro pill(text) -%}
+<span class="pill {{ text|status }}">{{ text or '—' }}</span>
+{%- endmacro %}
+
+{% macro empty(title, text='') -%}
+<div class="empty"><b>{{ title }}</b>{% if text %}<span>{{ text }}</span>{% endif %}</div>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro head(title, lede='') -%}
+<div class="head"><div><h1>{{ title }}</h1>{% if lede %}<p class="lede">{{ lede }}</p>{% endif %}</div>{{ caller() if caller }}</div>
+{%- endmacro %}
+
+{% macro skills(list) -%}
+<div class="chips">
+  {% for s in list %}<span class="chip{% if s.is_mandatory %} req{% endif %}{% if s.has %} has{% endif %}">{{ s.skill_name }}{% if s.is_mandatory %} <i>required</i>{% endif %}</span>{% endfor %}
+  {% if not list %}<span class="muted small">No specific skill required</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro issue_card(i, reply_form=false) -%}
+<article class="issue sev-{{ i.severity|lower }}">
+  <div class="opp-top">
+    <div>
+      <h3>{{ i.issue_title }}</h3>
+      <div class="meta"><span>{{ i.task_title }}</span><span>{{ i.institution }}</span>
+        <span>by {{ i.fname }} {{ i.lname }}</span><span>{{ i.issue_report_created_at|dt }}</span></div>
+    </div>
+    <div class="chips">{{ pill(i.severity) }} {{ pill(i.issue_status) }}</div>
+  </div>
+  <p style="margin-top:10px">{{ i.issue_description }}</p>
+  {% if i.issue_attachment_url %}<p class="small" style="margin-top:6px"><a href="{{ i.issue_attachment_url }}" rel="noopener noreferrer" target="_blank">Attachment</a></p>{% endif %}
+  {% if i.replies %}
+  <div class="replies">
+    {% for r in i.replies %}<div class="reply"><small>{{ r.fname }} {{ r.lname }} · {{ r.reply_created_at|dt }}</small>{{ r.reply_message }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% if reply_form %}
+  <form method="post" class="form" style="margin-top:12px;max-width:none">
+    {{ csrf() }}<input type="hidden" name="issue_id" value="{{ i.issue_id }}">
+    <div class="f"><label for="r{{ i.issue_id }}">Reply</label><textarea id="r{{ i.issue_id }}" name="reply_message" rows="2" placeholder="Write an answer to the student (optional)"></textarea></div>
+    <div class="inline">
+      <div class="f"><label for="s{{ i.issue_id }}">Status</label>
+        <select id="s{{ i.issue_id }}" name="issue_status">{% for s in ['Open', 'In Progress', 'Resolved'] %}<option{% if s == i.issue_status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      <button class="btn primary">Save</button>
+    </div>
+  </form>
+  {% endif %}
+</article>
+{%- endmacro %}

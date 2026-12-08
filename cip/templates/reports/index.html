@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+{{ m.head('Reports', 'The 24 project queries (cip_app_queries_updated.sql), run live on the database.') }}
+<div class="rows">{% for q in queries %}
+  <a class="rowi" href="{{ url_for('reports.run', number=q[0]) }}" style="text-decoration:none;color:inherit">
+    <div class="m"><b>Q{{ q[0] }} · {{ q[2] }}</b><span class="small muted">{{ q[3] }}</span></div>
+    <span class="pill">{{ q[1] }}</span></a>
+{% endfor %}</div>
+{% endblock %}

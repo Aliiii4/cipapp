@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Applications & timesheets{% endblock %}
+{% block content %}
+{{ m.head('Applications & timesheets', 'When an NGO accepts you, open your timesheet and record each day you work. Submit it when your fieldwork is done so the NGO can sign it.') }}
+{% if apps %}
+<div class="tw"><table>
+  <thead><tr><th>Opportunity</th><th>Status</th><th>Decided</th><th>Timesheet</th><th class="num">Hours</th><th>Evaluation</th><th></th></tr></thead>
+  <tbody>
+  {% for a in apps %}
+  <tr>
+    <td><b>{{ a.title }}</b><br><span class="small muted">{{ a.institution }} · {{ a.semester }}</span></td>
+    <td>{{ m.pill(a.status) }}</td>
+    <td class="small">{{ a.decided_at|d }}</td>
+    <td>{% if a.timesheet_id %}{{ m.pill(a.timesheet_status) }}{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td class="num">{{ a.total_hours|h if a.timesheet_id else '—' }}</td>
+    <td>{% if a.eval_id %}{{ m.pill(a.validation_status) }}<br><span class="small muted">{{ a.overall_satisfaction }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td class="nowrap">
+      {% if a.timesheet_id %}<a class="btn sm primary" href="{{ url_for('timesheets.view', timesheet_id=a.timesheet_id) }}">Open timesheet</a>
+      {% elif a.status in ['Accepted', 'Completed'] %}
+        <form method="post" action="{{ url_for('student.get_timesheet', app_id=a.application_id) }}" class="i">{{ m.csrf() }}<button class="btn sm primary">Get my timesheet</button></form>
+      {% elif a.status == 'Pending' %}
+        <form method="post" action="{{ url_for('student.withdraw', app_id=a.application_id) }}" class="i" onsubmit="return confirm('Withdraw this application?')">{{ m.csrf() }}<button class="btn sm danger">Withdraw</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}{{ m.empty('No application yet', 'Choose an opportunity certified by the CIP office to get started.') }}
+<p style="margin-top:12px"><a class="btn primary" href="{{ url_for('student.opportunities') }}">Browse opportunities</a></p>{% endif %}
+{% endblock %}

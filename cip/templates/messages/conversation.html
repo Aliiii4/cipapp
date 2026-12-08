@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Conversation{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('messages.inbox') }}">← Messages</a>
+{{ m.head(conv.conv_type ~ ' conversation', people|map(attribute='fname')|join(', ')) }}
+<div class="thread">
+  {% for msg in msgs %}
+  <div class="msg{% if msg.user_id == user.user_id %} mine{% endif %}"><small>{{ msg.fname }} {{ msg.lname }} · {{ msg.msg_sent_at|dt }}{% if msg.user_id == user.user_id and msg.msg_read_at %} · read{% endif %}</small>{{ msg.msg_body }}</div>
+  {% else %}{{ m.empty('No message yet') }}{% endfor %}
+</div>
+<form method="post" class="form" style="max-width:none">{{ m.csrf() }}
+  <div class="f"><label for="msg_body">Your message</label><textarea id="msg_body" name="msg_body" rows="3" required></textarea></div>
+  <div><button class="btn primary">Send</button></div>
+</form>
+{% endblock %}

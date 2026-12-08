@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+{{ m.head('Tasks', 'Write down the tasks agreed with each student and schedule them through the week.') }}
+<div class="two">
+  <details class="add"><summary>+ New task</summary>
+  <form method="post" class="form">
+    {{ m.csrf() }}<input type="hidden" name="form" value="task">
+    <div class="f"><label for="opportunity">Opportunity</label><select id="opportunity" name="opportunity" required>{% for o in opps %}<option value="{{ o.opp_num }}">{{ o.title }}</option>{% endfor %}</select></div>
+    <div class="f"><label for="task_title">Title</label><input id="task_title" name="task_title" maxlength="100" required></div>
+    <div class="f"><label for="task_description">Description</label><textarea id="task_description" name="task_description" required></textarea></div>
+    <div class="row">
+      <div class="f"><label for="task_type">Type</label><select id="task_type" name="task_type">{% for t in task_types %}<option>{{ t }}</option>{% endfor %}</select></div>
+      <div class="f"><label for="h">Estimated hours</label><input id="h" name="task_estimated_hours" type="number" step="0.5" min="0.5" max="99" required></div>
+    </div>
+    <div class="row">
+      <div class="f"><label for="task_location">Location</label><input id="task_location" name="task_location" maxlength="200"></div>
+      <div class="f"><label for="task_deadline">Deadline (optional)</label><input id="task_deadline" name="task_deadline" type="datetime-local"></div>
+    </div>
+    <div><button class="btn primary">Create the task</button></div>
+  </form></details>
+
+  <details class="add"><summary>+ Assign a task to a student</summary>
+  {% if tasks and students %}
+  <form method="post" class="form">
+    {{ m.csrf() }}<input type="hidden" name="form" value="assign">
+    <div class="f"><label for="task_id">Task</label><select id="task_id" name="task_id">{% for t in tasks %}<option value="{{ t.task_id }}">{{ t.task_title }}</option>{% endfor %}</select></div>
+    <div class="f"><label for="assignee_id">Student</label><select id="assignee_id" name="assignee_id">{% for s in students %}<option value="{{ s.user_id }}">{{ s.fname }} {{ s.lname }}</option>{% endfor %}</select></div>
+    <div class="row">
+      <div class="f"><label for="sd">Date</label><input id="sd" name="scheduled_date" type="date" required></div>
+      <div class="f"><label for="st">Start</label><input id="st" name="start_time" type="time" required></div>
+      <div class="f"><label for="et">End</label><input id="et" name="end_time" type="time" required></div>
+    </div>
+    <div><button class="btn primary">Assign</button></div>
+  </form>
+  {% else %}<p class="muted">You need at least one task and one accepted student.</p>{% endif %}
+  </details>
+</div>
+
+<h2>Schedule</h2>
+{% if assignments %}
+<div class="tw"><table><thead><tr><th>Date</th><th>Time</th><th>Student</th><th>Task</th><th>Status</th></tr></thead><tbody>
+{% for a in assignments %}<tr><td class="nowrap">{{ a.scheduled_date|d }}</td><td class="nowrap">{{ a.start_time|t }}–{{ a.end_time|t }}</td>
+  <td>{{ a.fname }} {{ a.lname }}</td><td>{{ a.task_title }}</td>
+  <td><form method="post" class="inline">{{ m.csrf() }}<input type="hidden" name="form" value="status">
+    <input type="hidden" name="task_id" value="{{ a.task_id }}"><input type="hidden" name="assignee_id" value="{{ a.assignee_id }}">
+    <select name="status" aria-label="Status" onchange="this.form.submit()">{% for s in statuses %}<option{% if s == a.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <noscript><button class="btn sm">Save</button></noscript></form></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}{{ m.empty('Nothing scheduled yet') }}{% endif %}
+
+<div class="sec"><h2>All tasks</h2>
+{% if tasks %}
+<div class="rows">{% for t in tasks %}
+  <div class="rowi"><div class="m"><b>{{ t.task_title }}</b><span class="small muted">{{ t.task_description }}</span><br><span class="small muted">{{ t.opportunity }}{% if t.task_location %} · {{ t.task_location }}{% endif %}{% if t.task_deadline %} · due {{ t.task_deadline|dt }}{% endif %}</span></div>
+    <div class="s"><span class="pill">{{ t.task_type }}</span><span class="small muted">{{ t.task_estimated_hours|h }} h</span></div></div>
+{% endfor %}</div>
+{% else %}{{ m.empty('No task yet') }}{% endif %}
+</div>
+{% endblock %}

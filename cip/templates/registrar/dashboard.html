@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% import 'macros.html' as m with context %}
+{% block title %}Course access requests{% endblock %}
+{% block content %}
+{{ m.head('Course access requests', 'The CIP office tells you which students completed their fieldwork. Check the FYE 2 prerequisite, then give them access to add the CIP course on the AUI website.') }}
+<h2>Waiting for you ({{ pending|length }})</h2>
+{% if pending %}
+<div class="rows">{% for r in pending %}
+  <div class="rowi"><div class="m"><a href="{{ url_for('cip.student', student_id=r.grantee_id) }}"><b>{{ r.fname }} {{ r.lname }}</b></a>
+    <span class="small muted">ID {{ r.university_id }} · {{ r.major }} · {{ r.year_status }} · {{ r.approved_hours|h }} approved h · requested {{ r.requested_at|dt }} by {{ r.req_fname }} {{ r.req_lname }}</span></div>
+    <form method="post" class="i">{{ m.csrf() }}<input type="hidden" name="grant_id" value="{{ r.grant_id }}">
+      <button class="btn primary" name="decision" value="grant">Grant access</button>
+      <button class="btn danger" name="decision" value="deny" onclick="return confirm('Deny course access to this student?')">Deny</button></form></div>
+{% endfor %}</div>
+{% else %}{{ m.empty('No request waiting', 'New requests from the CIP office appear here.') }}{% endif %}
+
+<div class="sec"><h2>Processed</h2>
+{% if done %}
+<div class="tw"><table><thead><tr><th>Student</th><th>ID</th><th>Status</th><th>Requested</th><th>Processed by</th><th>Granted at</th></tr></thead><tbody>
+{% for r in done %}<tr><td>{{ r.fname }} {{ r.lname }}</td><td>{{ r.university_id }}</td><td>{{ m.pill(r.grant_status) }}</td>
+  <td class="small">{{ r.requested_at|dt }}</td><td class="small">{{ (r.proc_fname ~ ' ' ~ r.proc_lname) if r.proc_fname else '—' }}</td><td class="small">{{ r.granted_at|dt }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}{{ m.empty('Nothing processed yet') }}{% endif %}
+</div>
+{% endblock %}
